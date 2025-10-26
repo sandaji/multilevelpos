@@ -1,0 +1,248 @@
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+enum Role {
+  MANAGING_DIRECTOR
+  BRANCH_MANAGER
+  HR
+  ACCOUNTANT
+  CASHIER
+  ADMIN
+}
+
+enum DocumentType {
+  DRAFT
+  QUOTATION
+  INVOICE
+  CREDIT_NOTE
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      Role
+  branchId  String?
+  branch    Branch?  @relation(fields: [branchId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  salesDocuments    SalesDocument[]
+  transfersCreated  Transfer[]     @relation("CreatedBy")
+  transfersApproved Transfer[]     @relation("ApprovedBy")
+
+  @@index([email])
+}
+
+model Branch {
+  id       String @id @default(cuid())
+  name     String
+  location String
+  phone    String
+  email    String?
+
+  // Relations
+  users          User[]
+  stockBalances  StockBalance[]
+  salesDocuments SalesDocument[]
+  sentTransfers     Transfer[]     @relation("SenderBranch")
+  receivedTransfers Transfer[]     @relation("ReceiverBranch")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+model Customer {
+  id          String  @id @default(cuid())
+  name        String
+  phone       String
+  address     String
+  kraPin      String?
+  email       String?
+  contactPerson String?
+
+  // Relations
+  salesDocuments SalesDocument[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name, phone, kraPin])
+}
+
+model Item {
+  id          String  @id @default(cuid())
+  itemCode    String  @unique
+  description String
+  unit        String
+  sellingPrice Decimal
+  costPrice   Decimal
+
+  // Relations
+  stockBalances StockBalance[]
+  salesLines    SalesLine[]
+  transferLines TransferLine[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([itemCode])
+}
+
+model StockBalance {
+  id        String  @id @default(cuid())
+  itemId    String
+  branchId  String
+  quantity  Int
+  reserved  Int     @default(0)
+
+  // Relations
+  item      Item    @relation(fields: [itemId], references: [id])
+  branch    Branch  @relation(fields: [branchId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([itemId, branchId])
+  @@index([itemId, branchId])
+}
+
+model SalesDocument {
+  id            String       @id @default(cuid())
+  documentType  DocumentType
+  documentNo    String       @unique
+  customerId    String
+  branchId      String
+  userId        String
+  totalAmount   Decimal
+  vatAmount     Decimal
+  discountAmount Decimal     @default(0)
+  netAmount     Decimal
+  remarks      String?
+  status       String       @default("DRAFT")
+  
+  // For credit notes
+  refDocumentId String?
+  refDocument   SalesDocument? @relation("CreditNoteReference", fields: [refDocumentId], references: [id])
+  creditNotes   SalesDocument[] @relation("CreditNoteReference")
+
+  // Relations
+  customer    Customer     @relation(fields: [customerId], references: [id])
+  branch      Branch       @relation(fields: [branchId], references: [id])
+  user        User        @relation(fields: [userId], references: [id])
+  salesLines  SalesLine[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([documentNo, documentType])
+  @@index([customerId])
+  @@index([branchId])
+}
+
+model SalesLine {
+  id              String   @id @default(cuid())
+  salesDocumentId String
+  itemId          String
+  quantity        Int
+  unitPrice       Decimal
+  amount          Decimal
+  
+  // Relations
+  salesDocument   SalesDocument @relation(fields: [salesDocumentId], references: [id], onDelete: Cascade)
+  item            Item         @relation(fields: [itemId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([salesDocumentId])
+  @@index([itemId])
+}
+
+model Transfer {
+  id            String   @id @default(cuid())
+  transferNo    String   @unique
+  senderBranchId   String
+  receiverBranchId String
+  driverName    String
+  vehicleRef    String
+  status        String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdById   String
+  approvedById  String?
+  rejectReason  String?
+
+  // Relations
+  senderBranch   Branch       @relation("SenderBranch", fields: [senderBranchId], references: [id])
+  receiverBranch Branch       @relation("ReceiverBranch", fields: [receiverBranchId], references: [id])
+  createdBy      User         @relation("CreatedBy", fields: [createdById], references: [id])
+  approvedBy     User?        @relation("ApprovedBy", fields: [approvedById], references: [id])
+  transferLines  TransferLine[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([transferNo])
+  @@index([senderBranchId])
+  @@index([receiverBranchId])
+}
+
+model TransferLine {
+  id          String   @id @default(cuid())
+  transferId  String
+  itemId      String
+  quantity    Int
+  receivedQty Int?
+  variance    Int?
+  reason      String?
+
+  // Relations
+  transfer    Transfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  item        Item     @relation(fields: [itemId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([transferId])
+  @@index([itemId])
+}
+
+model DocumentSequence {
+  id          String   @id @default(cuid())
+  type        String   // DRAFT, QUO, INV, CRN
+  prefix      String
+  lastNumber  Int      @default(0)
+  branchId    String?  // For branch-specific sequences
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([type, branchId])
+}
+
+model InventoryJournal {
+  id          String   @id @default(cuid())
+  documentNo  String   // Reference to sales doc or transfer
+  documentType String  // SALE, TRANSFER, RETURN
+  itemId      String
+  branchId    String
+  quantity    Int      // Negative for outgoing, positive for incoming
+  reason      String?
+  userId      String
+
+  createdAt DateTime @default(now())
+
+  @@index([documentNo, documentType])
+  @@index([itemId, branchId])
+}

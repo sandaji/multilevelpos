@@ -1,0 +1,100 @@
+// components/icons.tsx
+"use client";
+
+import {
+  LucideProps,
+  User,
+  ShoppingCart,
+  Plus,
+  Search,
+  Calculator,
+  Sun,
+  Moon,
+  FolderOpen,
+  File,
+  Save,
+  FileText,
+  Users,
+  BarChart3,
+  Receipt,
+  Building,
+  Clock,
+  Bell,
+  Trash2,
+  Loader,
+  X,
+  Check,
+  ChevronDown,
+  MoreHorizontal,
+  Edit,
+  Copy,
+  Download,
+  Upload,
+  Filter,
+  Zap,
+  Wallet,
+  CreditCard,
+  Settings,
+  ShoppingBag,
+  HelpCircle,
+  LogOut,
+  Package, // Added Package icon
+  AlertTriangle, // Changed Warning to AlertTriangle
+  RefreshCw,
+  Server,
+  TrendingUp,
+  Activity,
+  Shield,
+} from "lucide-react";
+
+export const Icons = {
+  logo: (props: LucideProps) => (
+    <svg {...props} viewBox="0 0 24 24">
+      <path d="M13 3H8v18h5V3Z" />
+      <path d="M18 3h-5v18h5V3Z" />
+    </svg>
+  ),
+  user: User,
+  shoppingCart: ShoppingCart,
+  shoppingBag: ShoppingBag,
+  plus: Plus,
+  search: Search,
+  calculator: Calculator,
+  save: Save,
+  fileText: FileText,
+  receipt: Receipt,
+  building: Building,
+  clock: Clock,
+  bell: Bell,
+  sun: Sun,
+  moon: Moon,
+  folder: FolderOpen,
+  file: File,
+  add: Plus,
+  spinner: Loader,
+  trash: Trash2,
+  close: X,
+  check: Check,
+  chevronDown: ChevronDown,
+  moreHorizontal: MoreHorizontal,
+  edit: Edit,
+  copy: Copy,
+  download: Download,
+  upload: Upload,
+  filter: Filter,
+  settings: Settings,
+  help: HelpCircle,
+  logout: LogOut,
+  package: Package, // Added package icon
+  barChart3: BarChart3, // Added barChart3 icon
+  users: Users, // Added users icon
+  zap: Zap,
+  wallet: Wallet,
+  creditCard: CreditCard,
+  warning: AlertTriangle, // Changed Warning to AlertTriangle
+  refresh: RefreshCw,
+  server: Server,
+  trendingUp: TrendingUp,
+  activity: Activity,
+  shield: Shield,
+};
