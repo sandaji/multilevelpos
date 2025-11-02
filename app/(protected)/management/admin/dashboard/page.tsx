@@ -121,6 +121,21 @@ export default function SuperAdminDashboard() {
     null
   );
 
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.href = "/login";
+    } catch (error) {
+      console.error("Logout error:", error);
+      // Force logout anyway
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.href = "/login";
+    }
+  };
+
   useEffect(() => {
     fetchDashboardData();
   }, []);
@@ -344,6 +359,10 @@ export default function SuperAdminDashboard() {
             onClick={() => setTimeRange("quarter")}
           >
             Quarter
+          </Button>
+          <Button onClick={handleLogout} variant="destructive" size="sm">
+            <Icons.logout className="w-4 h-4 mr-2" />
+            Logout
           </Button>
         </div>
       </div>

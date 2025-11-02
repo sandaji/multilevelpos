@@ -29,8 +29,7 @@ function SalesContent() {
   const [currentTime, setCurrentTime] = useState("");
   const { state, dispatch } = useSales();
   const { session } = useSession();
-  const { loading, saveAsDraft, createQuotation, createInvoice } =
-    useSalesActions();
+  const { loading, saveAsDraft, createQuotation, createInvoice } = useSalesActions();
 
   // Fix hydration error by updating time on client only
   useEffect(() => {
@@ -49,23 +48,12 @@ function SalesContent() {
     return () => clearInterval(interval);
   }, []);
 
+  // ✅ Fixed: Use the correct keyboard shortcuts interface
   useKeyboardShortcuts({
-    F1: {
-      handler: () => setCustomerDialogOpen(true),
-      description: "Customer Search",
-    },
-    F3: {
-      handler: () => setItemDialogOpen(true),
-      description: "Item Search",
-    },
-    F4: {
-      handler: () => dispatch({ type: "REMOVE_SELECTED_ITEM" }),
-      description: "Delete Item",
-    },
-    F9: {
-      handler: saveAsDraft,
-      description: "Save Draft",
-    },
+    onF1: () => setCustomerDialogOpen(true),
+    onF3: () => setItemDialogOpen(true),
+    onF4: () => dispatch({ type: "REMOVE_SELECTED_ITEM" }),
+    onCtrlS: saveAsDraft,
   });
 
   const handlePaymentModeChange = (value: string) => {
@@ -481,26 +469,26 @@ function SalesContent() {
         open={customerDialogOpen}
         onOpenChange={setCustomerDialogOpen}
       />
-      <ItemSearchDialog
-        open={itemDialogOpen}
-        onOpenChange={setItemDialogOpen}
-        onSelect={(item) =>
-          dispatch({
-            type: "ADD_ITEM",
-            payload: {
-              item: {
-                itemCode: item.itemCode,
-                description: item.description,
-                unit: item.unit,
-                unitPrice: item.sellingPrice,
-                quantity: 1,
-              },
-              quantity: 1,
-            },
-          })
-        }
-        currentBranchId={session?.branchId ?? ""}
-      />
+   <ItemSearchDialog
+  open={itemDialogOpen}
+  onOpenChange={setItemDialogOpen}
+  onSelect={(item) =>
+    dispatch({
+      type: "ADD_ITEM",
+      payload: {
+        item: {
+          itemCode: item.itemCode,
+          description: item.description,
+          unit: item.unit,
+          unitPrice: item.sellingPrice,
+          quantity: 1, // ✅ Add this missing quantity field
+        },
+        quantity: 1,
+      },
+    })
+  }
+  currentBranchId={session?.branchId ?? ""}
+/>
     </div>
   );
 }

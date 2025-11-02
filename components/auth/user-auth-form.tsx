@@ -116,17 +116,16 @@ export function UserAuthForm() {
   const getRedirectPath = (role: string) => {
     switch (role) {
       case "MANAGING_DIRECTOR":
+      case "ADMIN":
         return "/management/admin/dashboard";
       case "BRANCH_MANAGER":
-        return "/management/branchmanager/dashboard";
+        return "/management/manager/dashboard";
       case "CASHIER":
-        return "/sales";
+        return "/pos/cashier/sales/dashboard";
       case "ACCOUNTANT":
         return "/reports";
       case "HR":
         return "/employees";
-      case "ADMIN":
-        return "/admin";
       default:
         return "/dashboard";
     }

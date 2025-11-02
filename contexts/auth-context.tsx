@@ -104,15 +104,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       case "MANAGING_DIRECTOR":
         return "/management/admin/dashboard";
       case "BRANCH_MANAGER":
-        return "/management/branchmanager/dashboard";
+        return "/management/manager/dashboard";
       case "CASHIER":
-        return "/sales";
+        return "/pos/cashier/sales/dashboard";
       case "ACCOUNTANT":
         return "/reports";
       case "HR":
         return "/employees";
       case "ADMIN":
-        return "/admin";
+        return "/management/admin/dashboard";
       default:
         return "/dashboard";
     }
